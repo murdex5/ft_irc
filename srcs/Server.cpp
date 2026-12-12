@@ -31,10 +31,7 @@ static bool checkNum(const std::string arg, int &port)
 static bool checkPasswd(const std::string arg)
 {
     if (arg.empty() == true)
-    {
-        std::cout << "Error: Password cannot be empty" << std::endl;
-        return false;
-    }
+        return errMessage("Error: Password cannot be empty", false);
     return true;
 }
 
