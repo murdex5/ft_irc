@@ -90,7 +90,7 @@ Server::Server(char **argv)
     }
     // This comes in the end. liket as the last line of this constructor
     std::cout << "Success: The Server initiated with the port " << port << std::endl;
-};
+}
 
 Server::Server(const Server &other) : _port(other._port), _passwd(other._passwd), _listenFd(other._listenFd) {};
 
