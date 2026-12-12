@@ -1,28 +1,25 @@
 #include "../headers/Server.hpp"
 
+static bool errMessage(const std::string msg, bool value)
+{
+    std::cout << msg << std::endl;
+    return value;
+}
+
 static bool checkNum(const std::string arg, int &port)
 {
     if (arg.empty() == true)
-        return false;
+        return errMessage("Error: The Port field can not be empty", false);
     if (arg.length() > 5)
-    {
-        std::cout << "Error: A port  can't be higher than five characters" << std::endl;
-        return false;
-    }
+        return errMessage("Error: A port  can't be higher than five characters", false);
     for (size_t i = 0; i < arg.length(); i++)
     {
         if (!(arg[i] >= '0' && arg[i] <= '9'))
-        {
-            std::cout << "Error: The port shold be a number" << std::endl;
-            return false;
-        }
+            return errMessage("Error: The port shold be a number", false);
     }
     port = atoi(arg.c_str());
     if (port > 65535)
-    {
-        std::cout << "Error: A port number can't be higher than 65535" << std::endl;
-        return false;
-    }
+        return errMessage("Error: A port number can't be higher than 65535", false);
     if (port >= 0 && port <= 1023)
     {
         std::cout << "Error: The port " << port << " is reserved" << std::endl;
