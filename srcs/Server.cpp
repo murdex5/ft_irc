@@ -44,7 +44,7 @@ static bool checkPasswd(const std::string arg)
 Server::Server(char **argv)
 {
     int port = 0;
-    sockaddr_in _addr;
+    sockaddr_in addr;
     int opt = 1;
 
     // input validations
@@ -66,12 +66,12 @@ Server::Server(char **argv)
         throw std::runtime_error("Error: Could not set socket! Quiting.");
     }
 
-    std::memset(&_addr, 0, sizeof(_addr));
-    _addr.sin_family = AF_INET;
-    _addr.sin_port = htons(_port);
-    _addr.sin_addr.s_addr = htonl(INADDR_ANY);
+    std::memset(&addr, 0, sizeof(addr));
+    addr.sin_family = AF_INET;
+    addr.sin_port = htons(_port);
+    addr.sin_addr.s_addr = htonl(INADDR_ANY);
 
-    if (bind(_listenFd, reinterpret_cast<struct sockaddr *>(&_addr), sizeof(_addr)) == -1)
+    if (bind(_listenFd, reinterpret_cast<struct sockaddr *>(&addr), sizeof(addr)) == -1)
     {
         close(_listenFd);
         throw std::runtime_error("Error: Could not bind the server! Quiting.");
