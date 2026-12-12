@@ -5,7 +5,7 @@
 #include <iostream>
 #include <sys/types.h>
 #ifdef _WIN32
-#include <winsock2.h> // Temp fix for my  vscode
+#include <winsock2.h> // Temp fix for my  vscode i will prob remove this before eval
 #else
 #include <sys/socket.h>
 #endif
