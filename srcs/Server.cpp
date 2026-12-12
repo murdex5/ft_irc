@@ -44,7 +44,10 @@ static bool checkPasswd(const std::string arg)
 Server::Server(char **argv)
 {
     int port = 0;
+    sockaddr_in _addr;
+    int opt = 1;
 
+    // input validations
     if (checkNum(argv[1], port) && checkPasswd(argv[2]))
     {
         _port = port;
@@ -52,9 +55,37 @@ Server::Server(char **argv)
     }
     else
         throw std::runtime_error("Error: Could not initiate the Server");
+
+    _listenFd = socket(AF_INET, SOCK_STREAM, 0);
+    if (_listenFd == -1)
+        throw std::runtime_error("Error: Can't create a socket! Quiting.");
+
+    if (setsockopt(_listenFd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) == -1)
+    {
+        close(_listenFd);
+        throw std::runtime_error("Error: Could not set socket! Quiting.");
+    }
+    _addr.sin_family = AF_INET;
+    _addr.sin_port = htons(_port);
+    _addr.sin_addr.s_addr = htonl(INADDR_ANY);
+
+    if (bind(_listenFd, reinterpret_cast<struct sockaddr *>(&_addr), sizeof(_addr)) == -1)
+    {
+        close(_listenFd);
+        throw std::runtime_error("Error: Could not bind the server! Quiting.");
+    }
+
+    if (fcntl(_listenFd, F_SETFL, O_NONBLOCK) == -1)
+    {
+        close(_listenFd);
+        throw std::runtime_error("Error: Could not set Non blocking mode! Quiting.");
+    }
+
+    // This comes in the end. liket as the last line of this constructor
+    std::cout << "Success: The Server initiated with the port " << port << std::endl;
 };
 
-Server::Server(const Server &other) : _port(other._port), _passwd(other._passwd) {};
+Server::Server(const Server &other) : _port(other._port), _passwd(other._passwd), _listenFd(other._listenFd) {};
 
 Server &Server::operator=(const Server &other)
 {
@@ -62,8 +93,12 @@ Server &Server::operator=(const Server &other)
     {
         _port = other._port;
         _passwd = other._passwd;
+        _listenFd = other._listenFd;
     }
     return *this;
 }
 
-Server::~Server() {};
+Server::~Server()
+{
+    close(_listenFd);
+};
