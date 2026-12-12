@@ -4,25 +4,29 @@
 #include <stdexcept>
 #include <iostream>
 #include <sys/types.h>
-#ifdef _WIN32
-#include <winsock2.h> // Temp fix for my  vscode i will prob remove this before eval
-#else
 #include <sys/socket.h>
-#endif
 #include <string>
+#include <cstring>
 #include <cstdlib>
+#include <unistd.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+#include <fcntl.h>
 
 class Server
 {
 private:
     unsigned short _port;
     std::string _passwd;
+    int _listenFd;
 
 public:
     Server(char **argv);
     Server(const Server &other);
     Server &operator=(const Server &other);
     ~Server();
+
+    //  Member functions
 };
 
 #endif
