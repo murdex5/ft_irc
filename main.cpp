@@ -1,5 +1,6 @@
 #include <stdexcept>
 #include <iostream>
+#include "./headers/Server.hpp"
 
 int main(int argc, char **argv)
 {
@@ -9,6 +10,17 @@ int main(int argc, char **argv)
         std::cout << "Usage: ./ircserv <port> <password>" << std::endl;
         return 1;
     }
-    std::cout << argv[1] << std::endl;
+
+    try
+    {
+        Server serv(argv);
+    }
+    catch (const std::exception &e)
+    {
+        std::cerr << e.what() << '\n';
+        std::cout << "Usage: ./ircserv <port> <password>" << std::endl;
+        return 1;
+    }
+
     return 0;
 }

@@ -3,13 +3,25 @@
 
 #include <stdexcept>
 #include <iostream>
+#include <sys/types.h>
+#ifdef _WIN32
+#include <winsock2.h> // Temp fix for my  vscode
+#else
+#include <sys/socket.h>
+#endif
+#include <string>
+#include <cstdlib>
 
 class Server
 {
 private:
-    /* data */
+    unsigned short _port;
+    std::string _passwd;
+
 public:
     Server(char **argv);
+    Server(const Server &other);
+    Server &operator=(const Server &other);
     ~Server();
 };
 
