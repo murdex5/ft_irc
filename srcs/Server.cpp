@@ -65,6 +65,8 @@ Server::Server(char **argv)
         close(_listenFd);
         throw std::runtime_error("Error: Could not set socket! Quiting.");
     }
+
+    std::memset(&_addr, 0, sizeof(_addr));
     _addr.sin_family = AF_INET;
     _addr.sin_port = htons(_port);
     _addr.sin_addr.s_addr = htonl(INADDR_ANY);
@@ -81,6 +83,11 @@ Server::Server(char **argv)
         throw std::runtime_error("Error: Could not set Non blocking mode! Quiting.");
     }
 
+    if (listen(_listenFd, SOMAXCONN) == -1)
+    {
+        close(_listenFd);
+        throw std::runtime_error("Error: Could not listen on socket! Quitting.");
+    }
     // This comes in the end. liket as the last line of this constructor
     std::cout << "Success: The Server initiated with the port " << port << std::endl;
 };
