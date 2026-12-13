@@ -5,7 +5,7 @@ CC       = g++
 CFLAGS   = -Wall -Wextra -Werror -std=c++98
 
 HEADER_DIR	= headers
-SRCS_DIR	= Srcs
+SRCS_DIR	= srcs
 
 SRCS		= $(SRCS_DIR)/Server.cpp \
 			  main.cpp
