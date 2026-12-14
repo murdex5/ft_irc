@@ -27,6 +27,7 @@ Server::Server(char **argv)
 {
     sockaddr_in addr;
     int opt = 1;
+    pollfd p;
 
     // input validations
     _port = parsePort(argv[1]);
@@ -65,11 +66,15 @@ Server::Server(char **argv)
         close(_listenFd);
         throw std::runtime_error("Error: Could not listen on socket! Quitting.");
     }
+    p.fd = _listenFd;
+    p.events = POLLIN;
+    p.revents = 0;
+    _fds.push_back(p);
     // This comes in the end. liket as the last line of this constructor
     std::cout << "Success: The Server initiated with the port " << _port << std::endl;
 }
 
-Server::Server(const Server &other) : _port(other._port), _passwd(other._passwd), _listenFd(other._listenFd) {};
+Server::Server(const Server &other) : _port(other._port), _passwd(other._passwd), _listenFd(other._listenFd), _fds(other._fds) {};
 
 Server &Server::operator=(const Server &other)
 {
@@ -78,11 +83,28 @@ Server &Server::operator=(const Server &other)
         _port = other._port;
         _passwd = other._passwd;
         _listenFd = other._listenFd;
+        _fds = other._fds;
     }
     return *this;
 }
 
 Server::~Server()
 {
-    close(_listenFd);
+    for (size_t i = 0; i < _fds.size(); ++i)
+    {
+        if (_fds[i].fd >= 0)
+        {
+            close(_fds[i].fd);
+            _fds[i].fd = -1;
+        }
+    }
+    if (_listenFd >= 0)
+    {
+        close(_listenFd);
+        _listenFd = -1;
+    }
 }
+
+// Member functions
+
+void Server::run() const {};

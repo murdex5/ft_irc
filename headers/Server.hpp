@@ -12,6 +12,9 @@
 #include <netinet/in.h>
 #include <arpa/inet.h>
 #include <fcntl.h>
+#include <signal.h>
+#include <poll.h>
+#include <vector>
 
 class Server
 {
@@ -19,6 +22,7 @@ private:
     unsigned short _port;
     std::string _passwd;
     int _listenFd;
+    std::vector<pollfd> _fds;
 
 public:
     Server(char **argv);
@@ -27,6 +31,7 @@ public:
     ~Server();
 
     //  Member functions
+    void run() const;
 };
 
 #endif
