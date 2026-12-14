@@ -1,54 +1,37 @@
 #include "../headers/Server.hpp"
 
-static bool errMessage(const std::string msg, bool value)
-{
-    std::cerr << msg << std::endl;
-    return value;
-}
-
-static bool checkNum(const std::string arg, int &port)
+static int parsePort(const std::string &arg)
 {
     if (arg.empty() == true)
-        return errMessage("Error: The Port field can not be empty", false);
+        throw std::runtime_error("The Port field can not be empty");
     if (arg.length() > 5)
-        return errMessage("Error: A port  can't be higher than five characters", false);
+        throw std::runtime_error("Port must be between 1024 and 65535");
     for (size_t i = 0; i < arg.length(); i++)
-    {
-        if (!(arg[i] >= '0' && arg[i] <= '9'))
-            return errMessage("Error: The port should be a number", false);
-    }
-    port = atoi(arg.c_str());
+        if (arg[i] < '0' || arg[i] > '9')
+            throw std::runtime_error("Port must be a number");
+    int port = atoi(arg.c_str());
     if (port > 65535)
-        return errMessage("Error: A port number can't be higher than 65535", false);
-    if (port >= 0 && port <= 1023)
-    {
-        std::cout << "Error: The port " << port << " is reserved" << std::endl;
-        return false;
-    }
-    return true;
+        throw std::runtime_error("Port number can't be higher than 65535");
+    if (port < 1024)
+        throw std::runtime_error("The port " + arg + " is reserved (use 1024 or higher)");
+    return port;
 }
 
-static bool checkPasswd(const std::string arg)
+static void checkPasswd(const std::string &arg)
 {
-    if (arg.empty() == true)
-        return errMessage("Error: Password cannot be empty", false);
-    return true;
+    if (arg.empty())
+        throw std::runtime_error("Password cannot be empty");
 }
 
 Server::Server(char **argv)
 {
-    int port = 0;
     sockaddr_in addr;
     int opt = 1;
 
     // input validations
-    if (checkNum(argv[1], port) && checkPasswd(argv[2]))
-    {
-        _port = port;
-        _passwd = argv[2];
-    }
-    else
-        throw std::runtime_error("Error: Could not initiate the Server");
+    _port = parsePort(argv[1]);
+    checkPasswd(argv[2]);
+    _passwd = argv[2];
 
     _listenFd = socket(AF_INET, SOCK_STREAM, 0);
     if (_listenFd == -1)
@@ -83,7 +66,7 @@ Server::Server(char **argv)
         throw std::runtime_error("Error: Could not listen on socket! Quitting.");
     }
     // This comes in the end. liket as the last line of this constructor
-    std::cout << "Success: The Server initiated with the port " << port << std::endl;
+    std::cout << "Success: The Server initiated with the port " << _port << std::endl;
 }
 
 Server::Server(const Server &other) : _port(other._port), _passwd(other._passwd), _listenFd(other._listenFd) {};

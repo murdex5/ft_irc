@@ -69,4 +69,4 @@ Testing/
 # vscode
 .vscode
 
-./ircserv
+ircserv
