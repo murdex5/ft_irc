@@ -2,7 +2,7 @@
 
 static bool errMessage(const std::string msg, bool value)
 {
-    std::cout << msg << std::endl;
+    std::cerr << msg << std::endl;
     return value;
 }
 
@@ -15,7 +15,7 @@ static bool checkNum(const std::string arg, int &port)
     for (size_t i = 0; i < arg.length(); i++)
     {
         if (!(arg[i] >= '0' && arg[i] <= '9'))
-            return errMessage("Error: The port shold be a number", false);
+            return errMessage("Error: The port should be a number", false);
     }
     port = atoi(arg.c_str());
     if (port > 65535)
@@ -68,7 +68,7 @@ Server::Server(char **argv)
     if (bind(_listenFd, reinterpret_cast<struct sockaddr *>(&addr), sizeof(addr)) == -1)
     {
         close(_listenFd);
-        throw std::runtime_error("Error: Could not bind the server! Quiting.");
+        throw std::runtime_error("Error: Could not bind! Quiting.");
     }
 
     if (fcntl(_listenFd, F_SETFL, O_NONBLOCK) == -1)
@@ -102,4 +102,4 @@ Server &Server::operator=(const Server &other)
 Server::~Server()
 {
     close(_listenFd);
-};
+}

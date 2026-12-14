@@ -18,7 +18,7 @@ int main(int argc, char **argv)
     catch (const std::exception &e)
     {
         std::cerr << e.what() << '\n';
-        std::cout << "Usage: ./ircserv <port> <password>" << std::endl;
+        // std::cout << "Usage: ./ircserv <port> <password>" << std::endl;
         return 1;
     }
 
