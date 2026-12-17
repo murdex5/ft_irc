@@ -15,6 +15,7 @@
 #include <signal.h>
 #include <poll.h>
 #include <vector>
+#include <cstdio>
 
 class Server
 {
@@ -31,7 +32,14 @@ public:
     ~Server();
 
     //  Member functions
-    void run() const;
+    void run();
+
+    // Exceptions
+    class PollFailedException : public std::exception
+    {
+    public:
+        virtual const char *what(void) const throw();
+    };
 };
 
 #endif

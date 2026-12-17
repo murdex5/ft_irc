@@ -71,7 +71,7 @@ Server::Server(char **argv)
     p.revents = 0;
     _fds.push_back(p);
     // This comes in the end. liket as the last line of this constructor
-    std::cout << "Success: The Server initiated with the port " << _port << std::endl;
+    // std::cout << "Success: The Server initiated with the port " << _port << std::endl;
 }
 
 Server::Server(const Server &other) : _port(other._port), _passwd(other._passwd), _listenFd(other._listenFd), _fds(other._fds) {};
@@ -107,4 +107,38 @@ Server::~Server()
 
 // Member functions
 
-void Server::run() const {};
+void Server::run()
+{
+    std::cout << "The Server is running on the port: " << _port << std::endl;
+    while (true)
+    {
+        if (_fds.empty())
+            throw PollFailedException();
+        int ready = poll(&_fds[0], _fds.size(), -1);
+        if (ready < 0)
+            throw PollFailedException();
+        if (ready == 0)
+            continue;
+        for (size_t i = 0; i < _fds.size(); ++i)
+        {
+            if (_fds[i].revents == 0)
+                continue;
+
+            if (_fds[i].fd == _listenFd && (_fds[i].revents && POLLIN))
+            {
+                // accespts new clients
+            }
+            else if (_fds[i].revents & (POLLIN | POLLHUP | POLLERR | POLLNVAL))
+            {
+                // Read client data, handle disconnect/error, or close fd
+            }
+        }
+    }
+};
+
+// Exceptions
+
+char const *Server::PollFailedException::what(void) const throw()
+{
+    return ("Poll Failed to initialize");
+}

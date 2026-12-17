@@ -14,6 +14,7 @@ int main(int argc, char **argv)
     try
     {
         Server serv(argv);
+        serv.run();
     }
     catch (const std::exception &e)
     {
