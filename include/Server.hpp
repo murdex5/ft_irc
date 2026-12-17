@@ -2,7 +2,7 @@
 #define SERVER_HPP
 
 #include "ft_irc.hpp"
-
+#include "Client.hpp"
 class Server
 {
 private:
@@ -10,6 +10,7 @@ private:
     std::string _password;
     int _server_fd;
     std::vector<struct pollfd> _fds;
+    std::map<int, Client> _clients;
 
 public:
     Server();
@@ -24,6 +25,7 @@ public:
     void acceptNewClient();
     void disconnectClient(size_t index);
     bool handleClientData(size_t index);
+    void processLine(int fd, const std::string &line);
     int getFd() const;
 };
 

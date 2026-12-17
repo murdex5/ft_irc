@@ -1,5 +1,6 @@
 #include "ft_irc.hpp"
 #include "Server.hpp"
+#include "Client.hpp"
 #include <cerrno>
 
 Server::Server() : _port(0), _password(""), _server_fd(-1) {}
@@ -31,6 +32,7 @@ Server::~Server()
             close(_fds[i].fd);
     }
     _fds.clear();
+    _clients.clear();
 
     if (_server_fd != -1)
     {
@@ -84,24 +86,25 @@ void Server::run()
         std::cout << "Waiting for a client..." << std::endl;
         int result = poll(&_fds[0], _fds.size(), -1);
         if (result < 0)
-        {
-            if (errno == EINTR)
-                continue;
-            throw std::runtime_error(std::string("poll() failed: ") + std::strerror(errno));
-        }
+            continue;
 
         if (_fds[0].revents & POLLIN)
             acceptNewClient();
 
         for (size_t i = 1; i < _fds.size(); ++i)
         {
-            if (_fds[i].revents & (POLLIN | POLLHUP | POLLERR))
+            if (_fds[i].revents & POLLIN)
             {
                 if (!handleClientData(i))
                 {
                     disconnectClient(i);
                     --i;
                 }
+            }
+            else if (_fds[i].revents & (POLLHUP | POLLERR))
+            {
+                disconnectClient(i);
+                --i;
             }
         }
     }
@@ -127,23 +130,41 @@ void Server::acceptNewClient()
 
     _fds.push_back(p);
 
-    std::cout << "Client fd: " << client_fd
-              << " | Clients connected: " << (_fds.size() - 1) << std::endl;
+    _clients[client_fd] = Client(client_fd);
+    std::cout << "Client fd: " << client_fd << " | Clients connected: " << (_fds.size() - 1) << std::endl;
 }
 
 bool Server::handleClientData(size_t index)
 {
-    char buffer[512];
     int fd = _fds[index].fd;
+
+    char buffer[512];
     ssize_t bytes = recv(fd, buffer, sizeof(buffer), 0);
 
-    if (bytes > 0)
-    {
-        std::cout << "fd " << fd << " sent: " << std::string(buffer, bytes);
-        return true;
-    }
+    if (bytes == 0)
+        return false; // perr cloesd
+    if (bytes < 0)
+        return true; // No errno check poll() will tell us
 
-    return false;
+    // if (bytes > 0)
+    // {
+    //     std::cout << "fd " << fd << " sent: " << std::string(buffer, bytes);
+    //     return true;
+    // }
+    // if (bytes == 0)
+    //     return false;
+
+    Client &client = _clients[fd];
+    client.getRecvBuffer().append(buffer, bytes);
+
+    size_t pos;
+    while ((pos = client.getRecvBuffer().find("\r\n")) != std::string::npos)
+    {
+        std::string line = client.getRecvBuffer().substr(0, pos);
+        client.getRecvBuffer().erase(0, pos + 2);
+        processLine(fd, line);
+    }
+    return true;
 }
 
 void Server::disconnectClient(size_t index)
@@ -151,8 +172,14 @@ void Server::disconnectClient(size_t index)
     int fd = _fds[index].fd;
     std::cout << "fd " << fd << " disconnected" << std::endl;
     close(fd);
-
+    _clients.erase(fd);
     _fds.erase(_fds.begin() + index);
+}
+
+void Server::processLine(int fd, const std::string &line)
+{
+    std::cout << "fd " << fd << " line: [" << line << "]" << std::endl;
+    // TODO: parse IRC command here (NICK, USER, JOIN, PRIVMSG, ...)
 }
 
 int Server::getFd() const
