@@ -9,6 +9,7 @@ OBJ_DIR = .obj
 
 SRCS = $(SRC_DIR)/Server.cpp \
 		$(SRC_DIR)/Utils.cpp \
+		$(SRC_DIR)/Client.cpp \
 		$(SRC_DIR)/main.cpp
 
 OBJS = $(SRCS:$(SRC_DIR)/%.cpp=$(OBJ_DIR)/%.o)
