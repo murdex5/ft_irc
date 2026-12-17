@@ -9,7 +9,6 @@ private:
     int _port;
     std::string _password;
     int _server_fd;
-    std::vector<int> _clients;
     std::vector<struct pollfd> _fds;
 
 public:

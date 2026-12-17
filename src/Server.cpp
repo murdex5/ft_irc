@@ -11,7 +11,7 @@ Server::Server(int port, const std::string &password)
 }
 
 Server::Server(const Server &other)
-    : _port(other._port), _password(other._password), _server_fd(other._server_fd) {}
+    : _port(other._port), _password(other._password), _server_fd(-1) {}
 
 Server &Server::operator=(const Server &other)
 {
@@ -19,19 +19,17 @@ Server &Server::operator=(const Server &other)
     {
         _port = other._port;
         _password = other._password;
-        _server_fd = other._server_fd;
     }
     return *this;
 }
 
 Server::~Server()
 {
-    for (size_t i = 0; i < _clients.size(); ++i)
+    for (size_t i = 0; i < _fds.size(); ++i)
     {
-        if (_clients[i] != -1)
-            close(_clients[i]);
+        if (_fds[i].fd != -1 && _fds[i].fd != _server_fd)
+            close(_fds[i].fd);
     }
-    _clients.clear();
     _fds.clear();
 
     if (_server_fd != -1)
@@ -128,10 +126,9 @@ void Server::acceptNewClient()
     p.revents = 0;
 
     _fds.push_back(p);
-    _clients.push_back(client_fd);
 
     std::cout << "Client fd: " << client_fd
-              << " | Clients connected: " << _clients.size() << std::endl;
+              << " | Clients connected: " << (_fds.size() - 1) << std::endl;
 }
 
 bool Server::handleClientData(size_t index)
@@ -156,10 +153,6 @@ void Server::disconnectClient(size_t index)
     close(fd);
 
     _fds.erase(_fds.begin() + index);
-
-    std::vector<int>::iterator it = std::find(_clients.begin(), _clients.end(), fd);
-    if (it != _clients.end())
-        _clients.erase(it);
 }
 
 int Server::getFd() const
