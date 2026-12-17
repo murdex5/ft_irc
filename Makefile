@@ -1,32 +1,47 @@
-NAME     = ircserv
+NAME = ircserv
 
-CC       = g++
+CXX = c++
+CXXFLAGS = -Wall -Wextra -Werror -std=c++98
+INCLUDE = -Iinclude
 
-CFLAGS   = -Wall -Wextra -Werror -std=c++98
+SRC_DIR = src
+OBJ_DIR = .obj
 
-HEADER_DIR	= headers
-SRCS_DIR	= srcs
+SRCS = $(SRC_DIR)/Server.cpp \
+		$(SRC_DIR)/Utils.cpp \
+		$(SRC_DIR)/main.cpp
 
-SRCS		= $(SRCS_DIR)/Server.cpp \
-			  main.cpp
+OBJS = $(SRCS:$(SRC_DIR)/%.cpp=$(OBJ_DIR)/%.o)
 
-OBJS		= $(SRCS:.cpp=.o)
-HEADERS		= $(HEADER_DIR)/Server.hpp
+RED     = \033[1;31m
+GREEN   = \033[1;32m
+BLUE    = \033[1;34m
+RESET   = \033[0m
 
 all: $(NAME)
 
-%.o: %.cpp $(HEADERS)
-	$(CC) $(CFLAGS) -c $< -o $@
+$(OBJ_DIR)/%.o: $(SRC_DIR)/%.cpp
+	@mkdir -p $(dir $@)
+	@printf "\033[0;37m Generating $(NAME) objects... %-33.33s\r" "$@"
+	@$(CXX) $(CXXFLAGS) $(INCLUDE) -c $< -o $@
+	@printf "\033[0K"
 
 $(NAME): $(OBJS)
-	$(CC) $(CFLAGS) $(OBJS) -o $(NAME)
+	@$(CXX) $(CXXFLAGS) $(OBJS) -o $@
+	@printf "\033[0K\r$(GREEN)✔ Build complete: $(NAME)$(RESET)\n"
+
 
 clean:
-	rm -f $(OBJS)
+	@rm -rf $(OBJ_DIR)
+	@printf "$(RED)Removed object files.$(RESET)\n"
 
 fclean: clean
-	rm -f $(NAME)
+	@rm -f $(NAME)
+	@printf "$(RED)Removed executable: $(NAME).$(RESET)\n"
 
-re: fclean all
+re:
+	@printf "$(BLUE)Rebuilding...$(RESET)\n"
+	@$(MAKE) -s fclean
+	@$(MAKE) -s all
 
 .PHONY: all clean fclean re
