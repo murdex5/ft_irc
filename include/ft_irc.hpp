@@ -1,19 +1,22 @@
 #ifndef FT_IRC_HPP
 #define FT_IRC_HPP
 
+// C++ standard library
 #include <iostream>
 #include <string>
 #include <sstream>
+#include <vector>
+#include <map>
+#include <stdexcept>
+#include <cstring>
+#include <cerrno>
+
+// System / network
 #include <unistd.h>
-#include <sys/socket.h>
-#include <netinet/in.h>
 #include <fcntl.h>
 #include <poll.h>
-#include <cstring>
-#include <cstdlib>
-#include <stdexcept>
-#include <algorithm>
-#include <vector>
+#include <sys/socket.h>
+#include <netinet/in.h>
 
 // ==================================================
 //  Utilities

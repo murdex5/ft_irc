@@ -2,8 +2,7 @@
 #define CLIENT_HPP
 
 #include "ft_irc.hpp"
-#include <poll.h>
-#include <map>
+
 class Client
 {
 private:
