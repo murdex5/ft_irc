@@ -7,8 +7,8 @@
 class Client
 {
 private:
-    int fd;
-    std::string recvBuffer;
+    int _fd;
+    std::string _buffer;
 
 public:
     Client();
@@ -18,8 +18,8 @@ public:
     ~Client();
 
     int getFd() const;
-    std::string &getRecvBuffer();
-    const std::string &getRecvBuffer() const;
+    void appendData(const std::string &data);
+    bool extractLine(std::string &line);
 };
 
 #endif

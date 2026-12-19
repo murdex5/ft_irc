@@ -137,33 +137,18 @@ void Server::acceptNewClient()
 bool Server::handleClientData(size_t index)
 {
     int fd = _fds[index].fd;
-
     char buffer[512];
+
     ssize_t bytes = recv(fd, buffer, sizeof(buffer), 0);
-
-    if (bytes == 0)
-        return false; // perr cloesd
-    if (bytes < 0)
-        return true; // No errno check poll() will tell us
-
-    // if (bytes > 0)
-    // {
-    //     std::cout << "fd " << fd << " sent: " << std::string(buffer, bytes);
-    //     return true;
-    // }
-    // if (bytes == 0)
-    //     return false;
+    if (bytes <= 0) // something is wrong with this client, so disconnect it.
+        return false;
 
     Client &client = _clients[fd];
-    client.getRecvBuffer().append(buffer, bytes);
+    client.appendData(std::string(buffer, bytes));
 
-    size_t pos;
-    while ((pos = client.getRecvBuffer().find("\r\n")) != std::string::npos)
-    {
-        std::string line = client.getRecvBuffer().substr(0, pos);
-        client.getRecvBuffer().erase(0, pos + 2);
+    std::string line;
+    while (client.extractLine(line))
         processLine(fd, line);
-    }
     return true;
 }
 
@@ -178,11 +163,22 @@ void Server::disconnectClient(size_t index)
 
 void Server::processLine(int fd, const std::string &line)
 {
-    std::cout << "fd " << fd << " line: [" << line << "]" << std::endl;
-    // TODO: parse IRC command here (NICK, USER, JOIN, PRIVMSG, ...)
+    std::string command;
+    std::string parameter;
+    std::string::size_type space = line.find(' ');
+
+    if (space == std::string::npos)
+        command = line;
+    else
+    {
+        command = line.substr(0, space);
+        parameter = line.substr(space + 1);
+    }
+    std::cout << "fd " << fd << " command: [" << command
+              << "] parameter: [" << parameter << "]" << std::endl;
 }
 
 int Server::getFd() const
 {
-    return _server_fd;
+    return this->_server_fd;
 }
