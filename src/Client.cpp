@@ -44,3 +44,8 @@ bool Client::extractLine(std::string &line)
 }
 
 const std::string &Client::getSendBuffer() const { return this->_sendBuffer; }
+
+void Client::queueReply(const std::string &text)
+{
+    this->_sendBuffer += text + "\r\n";
+}

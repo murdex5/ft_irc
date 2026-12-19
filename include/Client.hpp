@@ -20,6 +20,7 @@ public:
     int getFd() const;
     void appendData(const std::string &data);
     bool extractLine(std::string &line);
+    void queueReply(const std::string &text);
     const std::string &getSendBuffer() const;
 };
 
