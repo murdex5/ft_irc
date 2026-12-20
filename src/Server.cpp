@@ -92,7 +92,7 @@ void Server::run()
             _fds[i].events = POLLIN;
             if (_clients[_fds[i].fd].hasPendingData())
                 _fds[i].events |= POLLOUT;
-        };
+        }
 
         int result = poll(&_fds[0], _fds.size(), -1);
         if (result < 0)
@@ -108,12 +108,14 @@ void Server::run()
                 if (!handleClientData(i))
                 {
                     disconnectClient(i);
+                    --i;
                     continue;
                 }
             }
             if (_fds[i].revents & (POLLHUP | POLLERR | POLLNVAL))
             {
                 disconnectClient(i);
+                --i;
                 continue;
             }
             if (_fds[i].revents & POLLOUT)
