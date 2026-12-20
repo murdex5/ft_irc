@@ -43,6 +43,17 @@ bool Client::extractLine(std::string &line)
     return true;
 }
 
+void Client::consumeSent(size_t bytesSent)
+{
+    // Dont need to check much here if the byhtesSent is bigger than the _sendBuffer it removed everything up to the end of the string
+    _sendBuffer.erase(0, bytesSent);
+}
+
+bool Client::hasPendingData() const // a helper for server
+{
+    return (!_sendBuffer.empty());
+}
+
 const std::string &Client::getSendBuffer() const { return this->_sendBuffer; }
 
 void Client::queueReply(const std::string &text)
