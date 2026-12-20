@@ -73,7 +73,7 @@ void Server::init()
 void Server::run()
 {
     if (_server_fd == -1)
-        throw std::runtime_error("Server not initialized");
+        throw std::runtime_error("Server could not initialize");
 
     struct pollfd listener;
     listener.fd = _server_fd;
@@ -149,6 +149,20 @@ bool Server::handleClientData(size_t index)
     std::string line;
     while (client.extractLine(line))
         processLine(fd, line);
+    return true;
+}
+
+bool Server::sendClientData(size_t index)
+{
+    int fd = _fds[index].fd;
+    Client &client = _clients[fd];
+    const std::string clientSendBuffer = client.getSendBuffer();
+
+    ssize_t bytes = send(fd, clientSendBuffer.c_str(), clientSendBuffer.size(), 0);
+    if (bytes <= 0)
+        return false;
+    client.consumeSent(static_cast<size_t>(bytes)); // the bytes are always positive so the conversasion is safe but added a static cast just to be safe
+
     return true;
 }
 
