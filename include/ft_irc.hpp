@@ -10,6 +10,7 @@
 #include <stdexcept>
 #include <cstring>
 #include <cerrno>
+#include <cstdlib>
 
 // System / network
 #include <unistd.h>

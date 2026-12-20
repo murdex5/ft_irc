@@ -73,7 +73,7 @@ void Server::init()
 void Server::run()
 {
     if (_server_fd == -1)
-        throw std::runtime_error("Server not initialized");
+        throw std::runtime_error("Server could not initialize");
 
     struct pollfd listener;
     listener.fd = _server_fd;
@@ -81,9 +81,19 @@ void Server::run()
     listener.revents = 0;
     _fds.push_back(listener);
 
+    // moved it here cause everytime waiting for a client is noise
+    std::cout << "Waiting for a client..." << std::endl;
+
     while (true)
     {
-        std::cout << "Waiting for a client..." << std::endl;
+        // recomputing each client at first this is good
+        for (size_t i = 1; i < _fds.size(); ++i)
+        {
+            _fds[i].events = POLLIN;
+            if (_clients[_fds[i].fd].hasPendingData())
+                _fds[i].events |= POLLOUT;
+        }
+
         int result = poll(&_fds[0], _fds.size(), -1);
         if (result < 0)
             continue;
@@ -99,12 +109,23 @@ void Server::run()
                 {
                     disconnectClient(i);
                     --i;
+                    continue;
                 }
             }
-            else if (_fds[i].revents & (POLLHUP | POLLERR))
+            if (_fds[i].revents & (POLLHUP | POLLERR | POLLNVAL))
             {
                 disconnectClient(i);
                 --i;
+                continue;
+            }
+            if (_fds[i].revents & POLLOUT)
+            {
+                if (!sendClientData(i))
+                {
+                    disconnectClient(i);
+                    --i;
+                    continue;
+                }
             }
         }
     }
@@ -149,6 +170,20 @@ bool Server::handleClientData(size_t index)
     std::string line;
     while (client.extractLine(line))
         processLine(fd, line);
+    return true;
+}
+
+bool Server::sendClientData(size_t index)
+{
+    int fd = _fds[index].fd;
+    Client &client = _clients[fd];
+    const std::string &clientSendBuffer = client.getSendBuffer();
+
+    ssize_t bytes = send(fd, clientSendBuffer.c_str(), clientSendBuffer.size(), 0);
+    if (bytes <= 0)
+        return false;
+    client.consumeSent(static_cast<size_t>(bytes)); // the bytes are always positive so the conversasion is safe but added a static cast just to be safe
+
     return true;
 }
 

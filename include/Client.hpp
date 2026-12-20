@@ -21,6 +21,8 @@ public:
     void appendData(const std::string &data);
     bool extractLine(std::string &line);
     void queueReply(const std::string &text);
+    void consumeSent(size_t bytesSent);
+    bool hasPendingData() const;
     const std::string &getSendBuffer() const;
 };
 

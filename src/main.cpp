@@ -34,11 +34,22 @@ int main(int argc, char **argv)
 
 static int parsePort(const std::string &arg)
 {
-    std::istringstream iss(arg);
-    int port;
-    char leftover;
+    if (arg.empty())
+        throw std::runtime_error("The Port filed can not be empty");
 
-    if (!(iss >> port) || (iss >> leftover))
-        throw std::invalid_argument("Port must be a valid number");
+    if (arg.length() > 5)
+        throw std::runtime_error("Port must be between 1024 and 65535");
+
+    for (size_t i = 0; i < arg.length(); i++)
+        if (arg[i] < '0' || arg[i] > '9')
+            throw std::runtime_error("Port must be a number");
+
+    int port = atoi(arg.c_str());
+    if (port > 65535)
+        throw std::runtime_error("Port must be between 1024 and 65535");
+
+    if (port < 1024)
+        throw std::runtime_error("The port " + arg + " is reserved (use 1024 or higher )");
+
     return port;
 }

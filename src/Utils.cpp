@@ -4,7 +4,7 @@
 
 void validateInputs(int port, const std::string &password)
 {
-    // Added new err messaged for better clarity
+    // Port checks will nerver validate cause i modified the parsePort to do them but will keep them cause of merge conflicts
     if (port < 1024)
         throw std::out_of_range("Port 0  to 1023 are reserved try 1024 or higher");
     if (port > 65535)
