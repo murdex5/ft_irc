@@ -1,3 +1,5 @@
+ircserv
+
 # Prerequisites
 *.d
 
@@ -68,5 +70,3 @@ Testing/
 
 # vscode
 .vscode
-
-ircserv
