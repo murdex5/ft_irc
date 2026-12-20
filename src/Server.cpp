@@ -81,9 +81,19 @@ void Server::run()
     listener.revents = 0;
     _fds.push_back(listener);
 
+    // moved it here cause everytime waiting for a client is noise
+    std::cout << "Waiting for a client..." << std::endl;
+
     while (true)
     {
-        std::cout << "Waiting for a client..." << std::endl;
+        // recomputing each client at first this is good
+        for (size_t i = 1; i < _fds.size(); ++i)
+        {
+            _fds[i].events = POLLIN;
+            if (_clients[_fds[i].fd].hasPendingData())
+                _fds[i].events |= POLLOUT;
+        };
+
         int result = poll(&_fds[0], _fds.size(), -1);
         if (result < 0)
             continue;
@@ -98,13 +108,22 @@ void Server::run()
                 if (!handleClientData(i))
                 {
                     disconnectClient(i);
-                    --i;
+                    continue;
                 }
             }
-            else if (_fds[i].revents & (POLLHUP | POLLERR))
+            if (_fds[i].revents & (POLLHUP | POLLERR | POLLNVAL))
             {
                 disconnectClient(i);
-                --i;
+                continue;
+            }
+            if (_fds[i].revents & POLLOUT)
+            {
+                if (!sendClientData(i))
+                {
+                    disconnectClient(i);
+                    --i;
+                    continue;
+                }
             }
         }
     }
@@ -156,7 +175,7 @@ bool Server::sendClientData(size_t index)
 {
     int fd = _fds[index].fd;
     Client &client = _clients[fd];
-    const std::string clientSendBuffer = client.getSendBuffer();
+    const std::string &clientSendBuffer = client.getSendBuffer();
 
     ssize_t bytes = send(fd, clientSendBuffer.c_str(), clientSendBuffer.size(), 0);
     if (bytes <= 0)
