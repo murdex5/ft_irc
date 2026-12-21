@@ -1,17 +1,18 @@
 #include "Client.hpp"
 
-Client::Client() : _fd(-1) {}
+Client::Client() : _fd(-1), _authenticated(false) {}
 
-Client::Client(int clientFd) : _fd(clientFd) {}
+Client::Client(int clientFd) : _fd(clientFd), _authenticated(false) {}
 
 Client::Client(const Client &other)
-    : _fd(other._fd), _recvBuffer(other._recvBuffer), _sendBuffer(other._sendBuffer) {}
+    : _fd(other._fd), _authenticated(other._authenticated), _recvBuffer(other._recvBuffer), _sendBuffer(other._sendBuffer) {}
 
 Client &Client::operator=(const Client &other)
 {
     if (this != &other)
     {
         _fd = other._fd;
+        _authenticated = other._authenticated;
         _recvBuffer = other._recvBuffer;
         _sendBuffer = other._sendBuffer;
     }
@@ -52,6 +53,13 @@ void Client::consumeSent(size_t bytesSent)
 bool Client::hasPendingData() const // a helper for server
 {
     return (!_sendBuffer.empty());
+}
+
+bool Client::isAuthenticated() const { return this->_authenticated; }
+
+void Client::setAuthenticated(bool value)
+{
+    this->_authenticated = value;
 }
 
 const std::string &Client::getSendBuffer() const { return this->_sendBuffer; }

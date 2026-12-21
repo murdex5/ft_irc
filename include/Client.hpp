@@ -7,6 +7,7 @@ class Client
 {
 private:
     int _fd;
+    bool _authenticated;
     std::string _recvBuffer;
     std::string _sendBuffer;
 
@@ -23,6 +24,8 @@ public:
     void queueReply(const std::string &text);
     void consumeSent(size_t bytesSent);
     bool hasPendingData() const;
+    bool isAuthenticated() const;
+    void setAuthenticated(bool value);
     const std::string &getSendBuffer() const;
 };
 

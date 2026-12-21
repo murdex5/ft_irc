@@ -1,5 +1,6 @@
-// #include "../include/ft_irc.hpp"
-// #include "../include/Client.hpp"
+#include "../include/ft_irc.hpp"
+#include "../include/Server.hpp"
+#include "../include/Client.hpp"
 
 // int main()
 // {
@@ -16,14 +17,10 @@
 
 int main()
 {
-	std::string s = "HELLO\r\n";
-	std::cout << "before: length " << s.size() << std::endl;
-
-	s.erase(0, 3);
-	std::cout << "after erase(0, 3): length " << s.size() << std::endl;
-
-	s.erase(0, 100);
-	std::cout << "after erase(0, 100): length " << s.size() << std::endl;
+	Client c(4);
+	std::cout << c.isAuthenticated() << std::endl;
+	c.setAuthenticated(true);
+	std::cout << c.isAuthenticated() << std::endl;
 
 	return 0;
 }
