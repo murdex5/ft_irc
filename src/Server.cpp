@@ -211,6 +211,9 @@ void Server::processLine(int fd, const std::string &line)
     }
     std::cout << "fd " << fd << " command: [" << command
               << "] parameter: [" << parameter << "]" << std::endl;
+
+    if (command == "PING")
+        _clients[fd].queueReply("PONG " + parameter);
 }
 
 int Server::getFd() const

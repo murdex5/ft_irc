@@ -5,6 +5,8 @@ static int parsePort(const std::string &arg);
 
 int main(int argc, char **argv)
 {
+    signal(SIGPIPE, SIG_IGN); // Don't crash when a client disconnects.
+
     if (argc != 3)
     {
         std::cerr << "Usage: " << argv[0] << " <port> <password>" << std::endl;
