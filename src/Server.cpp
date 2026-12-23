@@ -3,6 +3,9 @@
 #include "Client.hpp"
 #include <cerrno>
 
+// Per-client limit for an unfinished line (protects our memory).
+static const size_t MAX_PENDING = 4096;
+
 Server::Server() : _port(0), _password(""), _server_fd(-1) {}
 
 Server::Server(int port, const std::string &password)
@@ -112,7 +115,8 @@ void Server::run()
                     continue;
                 }
             }
-            if (_fds[i].revents & (POLLHUP | POLLERR | POLLNVAL))
+            // else if: read the data first, handle the hang-up after.
+            else if (_fds[i].revents & (POLLHUP | POLLERR | POLLNVAL))
             {
                 disconnectClient(i);
                 --i;
@@ -170,7 +174,10 @@ bool Server::handleClientData(size_t index)
     std::string line;
     while (client.extractLine(line))
         processLine(fd, line);
-    return true;
+
+    // Disconnect this client if its unfinished line is too long.
+    return client.recvSize() <= MAX_PENDING;
+    // return true;
 }
 
 bool Server::sendClientData(size_t index)
@@ -214,6 +221,21 @@ void Server::processLine(int fd, const std::string &line)
 
     if (command == "PING")
         _clients[fd].queueReply("PONG " + parameter);
+
+    if (command == "PASS")
+    {
+        Client &client = _clients[fd];
+
+        if (parameter.empty())
+            client.queueReply(":ircserv 461 PASS :Not enough parameters");
+        else if (parameter == this->_password)
+        {
+            client.setAuthenticated(true);
+            std::cout << "fd " << fd << " authenticated" << std::endl;
+        }
+        else
+            client.queueReply(":ircserv 464 * :Password incorrect");
+    }
 }
 
 int Server::getFd() const

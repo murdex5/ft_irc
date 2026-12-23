@@ -26,6 +26,7 @@ public:
     bool hasPendingData() const;
     bool isAuthenticated() const;
     void setAuthenticated(bool value);
+    size_t recvSize() const;
     const std::string &getSendBuffer() const;
 };
 

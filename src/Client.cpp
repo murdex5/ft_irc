@@ -26,6 +26,8 @@ int Client::getFd() const
     return this->_fd;
 }
 
+size_t Client::recvSize() const { return this->_recvBuffer.size(); }
+
 void Client::appendData(const std::string &data)
 {
     _recvBuffer += data;
