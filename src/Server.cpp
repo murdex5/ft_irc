@@ -122,6 +122,7 @@ void Server::run()
                 --i;
                 continue;
             }
+
             if (_fds[i].revents & POLLOUT)
             {
                 if (!sendClientData(i))

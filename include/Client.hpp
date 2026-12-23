@@ -19,14 +19,18 @@ public:
     ~Client();
 
     int getFd() const;
+    bool isAuthenticated() const;
+    void setAuthenticated(bool value);
+
+    // Incoming data buffer (recv)
     void appendData(const std::string &data);
     bool extractLine(std::string &line);
+    size_t recvSize() const;
+
+    // Outgoing data buffer (send)
     void queueReply(const std::string &text);
     void consumeSent(size_t bytesSent);
     bool hasPendingData() const;
-    bool isAuthenticated() const;
-    void setAuthenticated(bool value);
-    size_t recvSize() const;
     const std::string &getSendBuffer() const;
 };
 

@@ -24,13 +24,13 @@ public:
 
     void init();
     void run();
+    int getFd() const;
 
     void acceptNewClient();
     void disconnectClient(size_t index);
     bool handleClientData(size_t index);
     bool sendClientData(size_t index);
     void processLine(int fd, const std::string &line);
-    int getFd() const;
 };
 
 #endif
