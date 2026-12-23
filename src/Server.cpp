@@ -220,22 +220,9 @@ void Server::processLine(int fd, const std::string &line)
               << "] parameter: [" << parameter << "]" << std::endl;
 
     if (command == "PING")
-        _clients[fd].queueReply("PONG " + parameter);
-
-    if (command == "PASS")
-    {
-        Client &client = _clients[fd];
-
-        if (parameter.empty())
-            client.queueReply(":ircserv 461 PASS :Not enough parameters");
-        else if (parameter == this->_password)
-        {
-            client.setAuthenticated(true);
-            std::cout << "fd " << fd << " authenticated" << std::endl;
-        }
-        else
-            client.queueReply(":ircserv 464 * :Password incorrect");
-    }
+        handlePing(fd, parameter);
+    else if (command == "PASS")
+        handlePass(fd, parameter);
 }
 
 int Server::getFd() const

@@ -12,6 +12,9 @@ private:
     std::vector<struct pollfd> _fds;
     std::map<int, Client> _clients;
 
+    void handlePing(int fd, const std::string &parameter);
+    void handlePass(int fd, const std::string &parameter);
+
 public:
     Server();
     Server(int port, const std::string &password);
